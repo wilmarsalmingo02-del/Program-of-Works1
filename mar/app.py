@@ -332,6 +332,9 @@ def initialize_database():
                 raise
             finally:
                 connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute(
+            "UPDATE users SET department = 'MGADO' WHERE role = 'admin'"
+        )
     attachment_directory().mkdir(parents=True, exist_ok=True)
 
 
@@ -390,10 +393,13 @@ def create_user(username, department, password, role, email=None):
     validate_password(password)
     if email is not None:
         email = validate_email(email)
-    if role == "department" and department not in DEPARTMENTS:
-        raise ValueError("Choose a valid department.")
-    if role == "admin":
-        department = None
+    if role == "department":
+        if department not in DEPARTMENTS:
+            raise ValueError("Choose a valid department.")
+    elif role == "admin":
+        department = "MGADO"
+    else:
+        raise ValueError("Choose a valid role.")
 
     salt = secrets.token_bytes(16)
     with database() as connection:
@@ -1558,7 +1564,7 @@ def create_admin_interactively():
             print("Passwords do not match.")
             continue
         try:
-            create_user("admin", None, password, "admin", email)
+            create_user("admin", "MGADO", password, "admin", email)
         except sqlite3.IntegrityError as error:
             raise SystemExit("The admin account already exists.") from error
         print("Admin account created. Sign in with username: admin")

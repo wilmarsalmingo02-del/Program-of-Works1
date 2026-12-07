@@ -179,6 +179,13 @@ class ApplicationAPITests(unittest.TestCase):
         )
         self.assertEqual(status, 200)
 
+    def test_admin_account_is_associated_with_mgado(self):
+        status, result = self.request(self.admin, "/api/session")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(result["user"]["role"], "admin")
+        self.assertEqual(result["user"]["department"], "MGADO")
+
     def test_secure_cookie_can_be_enabled_behind_tls_proxy(self):
         client = self.client()
         request = urllib.request.Request(
